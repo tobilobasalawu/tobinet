@@ -1,234 +1,373 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TobiNet">
 <title>TobiNet</title>
-<!-- Self-contained on purpose: no fonts, scripts or styles from the internet,
-     so the page still works when the kill switch has cut the connection. -->
+<!-- Design follows shadcn/ui's dashboard (tokens, card anatomy, tabs, table).
+     Self-contained on purpose: nothing loads from the internet, so the page
+     still works when the kill switch has cut the connection. -->
 <style>
 :root{
-  --bg:#09090b; --card:#0f0f12; --border:#27272a; --muted:#a1a1aa; --dim:#71717a; --fg:#fafafa;
-  --green:#22c55e; --green-bg:rgba(34,197,94,.12);
-  --red:#ef4444;   --red-bg:rgba(239,68,68,.12);
-  --amber:#f59e0b; --amber-bg:rgba(245,158,11,.12);
-  --blue:#3b82f6;  --blue-bg:rgba(59,130,246,.12);
-  --radius:14px;
+  --bg:oklch(1 0 0); --card:oklch(1 0 0); --fg:oklch(.145 0 0); --muted:oklch(.556 0 0);
+  --border:oklch(.922 0 0); --accent:oklch(.97 0 0); --primary:oklch(.205 0 0); --primary-fg:oklch(.985 0 0);
+  --radius:.625rem; --shadow:0 1px 2px rgb(0 0 0 / 3%);
+  --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --blue:#3b82f6; --violet:#8b5cf6;
 }
-@media (prefers-color-scheme: light){
-  :root{ --bg:#fafafa; --card:#fff; --border:#e4e4e7; --muted:#52525b; --dim:#a1a1aa; --fg:#09090b; }
+[data-theme="dark"]{
+  --bg:oklch(.145 0 0); --card:oklch(.205 0 0); --fg:oklch(.985 0 0); --muted:oklch(.708 0 0);
+  --border:oklch(1 0 0 / 10%); --accent:oklch(.269 0 0); --primary:oklch(.922 0 0); --primary-fg:oklch(.205 0 0);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
-body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
-  -webkit-font-smoothing:antialiased;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
-.wrap{max-width:720px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:18px;letter-spacing:-.01em}
-.logo{width:32px;height:32px;border-radius:9px;background:var(--fg);color:var(--bg);display:grid;place-items:center}
-.updated{font-size:12px;color:var(--dim)}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
-.hero{position:relative;overflow:hidden;padding:22px}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 200px at 0% 0%,var(--tint),transparent 70%);pointer-events:none}
-.badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;
-  background:var(--tint);color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 30%,transparent)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 0 var(--tone);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tone) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.hero h1{font-size:34px;line-height:1.1;margin:14px 0 6px;letter-spacing:-.02em}
-.hero p{margin:0;color:var(--muted);max-width:460px}
-.hero .meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;font-size:13px;color:var(--muted)}
-.hero .meta b{color:var(--fg);font-weight:600}
-.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:600;
-  text-decoration:none;color:var(--fg);background:transparent;border:1px solid var(--border)}
-.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.btn:active{transform:scale(.98)}
-.actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
-h2{font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin:28px 2px 10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:560px){.grid.services{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:640px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.stat .label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.stat .value{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:8px}
-.stat .sub{font-size:12px;color:var(--dim);margin-top:2px}
+body{font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+.num{font-variant-numeric:tabular-nums}
 .ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.bars{display:inline-flex;gap:3px;align-items:flex-end;height:16px;margin-left:6px;vertical-align:middle}
-.bars i{width:4px;border-radius:1px;background:var(--border)}
-.bars i.on{background:var(--fg)}
-.svc{display:flex;flex-direction:column;gap:10px}
-.svc .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.svc .name{display:flex;align-items:center;gap:10px;font-weight:600}
-.svc .icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--tint);color:var(--tone)}
-.svc p{margin:0;font-size:13px;color:var(--muted)}
-.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--tone);white-space:nowrap}
-.steps{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
-.steps li{margin:2px 0}
-.offline{display:none;margin-bottom:12px;padding:12px 14px;border-radius:12px;background:var(--red-bg);color:var(--red);font-size:13px;font-weight:500}
-.ok{--tone:var(--green);--tint:var(--green-bg)}
-.bad{--tone:var(--red);--tint:var(--red-bg)}
-.warn{--tone:var(--amber);--tint:var(--amber-bg)}
-.info{--tone:var(--blue);--tint:var(--blue-bg)}
-.off{--tone:var(--dim);--tint:color-mix(in srgb,var(--dim) 14%,transparent)}
-footer{margin-top:28px;text-align:center;font-size:12px;color:var(--dim)}
+
+/* Header */
+.header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;height:calc(52px + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) 16px 0;border-bottom:1px solid var(--border);
+  background:color-mix(in oklab,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.header h1{font-size:16px;font-weight:600;letter-spacing:-.015em;margin:0}
+.sep{width:1px;height:16px;background:var(--border)}
+.header .sub{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.iconbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer}
+
+.main{max-width:1040px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+
+/* Alert */
+.alert{display:none;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid color-mix(in oklab,var(--red) 40%,transparent);
+  border-radius:var(--radius);color:var(--red);background:color-mix(in oklab,var(--red) 8%,transparent);font-size:13px}
+.alert b{display:block;font-weight:600}
+
+/* Cards */
+.card{position:relative;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.card.grad{background:linear-gradient(to bottom,color-mix(in oklab,var(--tone,var(--primary)) 6%,transparent),transparent 45%),var(--card)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:900px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{padding:16px;display:flex;flex-direction:column;min-height:150px}
+@media (max-width:420px){.stat .badge{font-size:11px;height:20px;padding:0 6px}.foot{font-size:12px}}
+.stat .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.stat .label{white-space:nowrap}
+.label{font-size:13px;color:var(--muted)}
+.value{font-size:clamp(22px,6vw,30px);font-weight:600;letter-spacing:-.035em;line-height:1.2;margin-top:4px}
+.foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.foot .trend{display:flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot .detail{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border:1px solid var(--border);border-radius:7px;
+  font-size:12px;font-weight:500;line-height:1;white-space:nowrap;color:var(--fg)}
+.badge .d{width:6px;height:6px;border-radius:50%;background:var(--tone,var(--muted))}
+.badge.live .d{animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--tone) 70%,transparent)}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* Hero */
+.hero{padding:22px}
+.hero .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero h2{margin:14px 0 4px;font-size:clamp(28px,8vw,40px);font-weight:600;letter-spacing:-.04em;line-height:1.05}
+.hero p{margin:0;color:var(--muted);max-width:520px}
+.shield{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--tone);
+  background:color-mix(in oklab,var(--tone) 14%,transparent);border:1px solid color-mix(in oklab,var(--tone) 30%,transparent)}
+.shield .ico{width:22px;height:22px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:20px;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--border)}
+.kv div{background:var(--card);padding:10px 12px}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv b{font-weight:600;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--fg);font:500 13px/1 inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);font-weight:600}
+.btn:active{transform:translateY(1px)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+
+/* Chart card */
+.chart-head{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:20px 20px 0}
+.chart-head h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.015em}
+.toggle{grid-row:span 2;align-self:start;display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;height:32px}
+.toggle button{height:30px;padding:0 12px;border:0;border-left:1px solid var(--border);background:transparent;color:var(--fg);font:500 13px/1 inherit;cursor:pointer}
+.toggle button:first-child{border-left:0}
+.toggle button.on{background:var(--accent)}
+.legend{display:flex;gap:16px;padding:12px 20px 0;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend b{color:var(--fg);font-weight:600;margin-left:4px}
+.stage{padding:8px 12px 12px}
+.stage svg{display:block;width:100%;height:200px}
+
+/* Tabs */
+.tabs{display:inline-flex;height:36px;padding:3px;border-radius:9px;background:var(--accent);gap:2px;align-self:flex-start;max-width:100%;overflow-x:auto}
+.tabs button{height:30px;padding:0 12px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);font:500 13px/1 inherit;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--bg);color:var(--fg);border-color:var(--border);box-shadow:0 1px 2px rgb(0 0 0 / 5%)}
+.panel{display:none}
+.panel.on{display:block}
+
+/* Table */
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{height:40px;text-align:left;font-weight:500;color:var(--muted);background:var(--accent);padding:0 12px;border-bottom:1px solid var(--border)}
+.table td{height:52px;padding:0 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table .name{display:flex;align-items:center;gap:10px;font-weight:500}
+.table .tile{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:var(--fg);flex:none}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap}
+.status i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--tone,var(--muted));background:var(--tone-fill,transparent)}
+.hide-sm{display:none}
+@media (min-width:640px){.hide-sm{display:table-cell}}
+.right{text-align:right}
+
+/* Steps */
+.steps{list-style:none;margin:0;padding:6px 20px 20px;counter-reset:s}
+.steps li{position:relative;padding:12px 0 12px 44px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);
+  display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--card)}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:14px;top:40px;bottom:-8px;width:1px;background:var(--border)}
+.steps b{display:block;font-weight:600}
+.steps span{color:var(--muted);font-size:13px}
+.card-title{padding:20px 20px 0}
+.card-title h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.015em}
+.card-title p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.note{margin:0 20px 20px;padding:12px 14px;border-radius:9px;background:var(--accent);font-size:13px;color:var(--muted)}
+
+.footer{text-align:center;color:var(--muted);font-size:12px;padding-top:8px}
+.ok{--tone:var(--green)} .bad{--tone:var(--red)} .warn{--tone:var(--amber)} .off{--tone:var(--muted)} .info{--tone:var(--blue)}
+.status.ok i{--tone-fill:var(--green)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="logo"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg></div>
-      TobiNet
-    </div>
-    <div class="updated" id="updated">Loading…</div>
-  </header>
+<header class="header">
+  <h1>TobiNet</h1><div class="sep"></div><span class="sub" id="updated">Connecting…</span>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="theme" aria-label="Switch light or dark"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+</header>
 
-  <div class="offline" id="offline">Can't reach the Pi. Are you connected to TobiNet?</div>
+<main class="main">
+  <div class="alert" id="alert"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    <div><b>Can't reach the Pi</b>Check your phone is connected to TobiNet.</div></div>
 
-  <section class="card hero off" id="hero">
-    <span class="badge"><span class="dot"></span><span id="badge">Checking</span></span>
-    <h1 id="title">Checking VPN…</h1>
-    <p id="desc">Reading status from the Pi.</p>
-    <div class="meta">
-      <span>Exit country <b id="country">-</b></span>
-      <span>Last contact <b id="age">-</b></span>
+  <section class="card grad hero off" id="hero">
+    <div class="top">
+      <span class="badge live" id="vbadge"><span class="d"></span><span id="vbadge-t">Checking</span></span>
+      <div class="shield"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
     </div>
-    <div class="actions">
-      <a class="btn primary" href="/">Open dashboard</a>
-      <a class="btn" href="/wg_conf">VPN settings</a>
+    <h2 id="vtitle">Checking VPN…</h2>
+    <p id="vdesc">Reading status from the Pi.</p>
+    <div class="kv">
+      <div><span>Exit country</span><b id="country">-</b></div>
+      <div><span>Last contact</span><b class="num" id="age">-</b></div>
+      <div><span>Kill switch</span><b id="ks">-</b></div>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="/wg_conf"><svg class="ico" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>VPN settings</a>
+      <a class="btn" href="/">Open RaspAP</a>
     </div>
   </section>
 
-  <h2>Network</h2>
-  <div class="grid three">
-    <div class="card stat">
-      <div class="label"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Devices</div>
-      <div class="value" id="devices">-</div><div class="sub">on TobiNet</div>
+  <section class="cards">
+    <div class="card grad stat info" id="c-dev">
+      <div class="row"><span class="label">Devices</span><span class="badge"><svg class="ico" viewBox="0 0 24 24" style="width:12px;height:12px"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>TobiNet</span></div>
+      <div class="value num" id="devices">-</div>
+      <div class="foot"><span class="trend" id="dev-t">-</span><span class="detail">On your hotspot</span></div>
     </div>
-    <div class="card stat">
-      <div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Data via VPN</div>
-      <div class="value" id="data">-</div><div class="sub" id="datasub">since VPN started</div>
+    <div class="card grad stat" id="c-data">
+      <div class="row"><span class="label">VPN data</span><span class="badge num" id="rate-badge">0 B/s</span></div>
+      <div class="value num" id="data">-</div>
+      <div class="foot"><span class="trend num" id="data-t">-</span><span class="detail">Since the VPN started</span></div>
     </div>
-    <div class="card stat">
-      <div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Ad blocking</div>
-      <div class="value" id="adblock">-</div><div class="sub" id="adsub">-</div>
+    <div class="card grad stat" id="c-ad">
+      <div class="row"><span class="label">Ad blocking</span><span class="badge" id="ad-badge"><span class="d"></span>-</span></div>
+      <div class="value num" id="adblock">-</div>
+      <div class="foot"><span class="trend">Domains blocked</span><span class="detail">Ads and trackers never load</span></div>
     </div>
-    <div class="card stat">
-      <div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M12 20h.01"/></svg>Internet source</div>
-      <div class="value" id="uplink" style="font-size:18px;word-break:break-word">-</div><div class="sub" id="signal">-</div>
+    <div class="card grad stat" id="c-temp">
+      <div class="row"><span class="label">Temperature</span><span class="badge" id="temp-badge">-</span></div>
+      <div class="value num" id="temp">-</div>
+      <div class="foot"><span class="trend num" id="uptime">-</span><span class="detail num" id="load">-</span></div>
     </div>
-    <div class="card stat">
-      <div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg>Temperature</div>
-      <div class="value" id="temp">-</div><div class="sub" id="tempsub">-</div>
-    </div>
-    <div class="card stat">
-      <div class="label"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Uptime</div>
-      <div class="value" id="uptime">-</div><div class="sub" id="load">-</div>
-    </div>
-  </div>
+  </section>
 
-  <h2>Services</h2>
-  <div class="grid services">
-    <div class="card svc off" id="svc-jellyfin">
-      <div class="top"><div class="name"><span class="icon"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span>Jellyfin</div><span class="pill" id="jf-pill">-</span></div>
-      <p id="jf-text">Offline films and shows, streamed from the Pi.</p>
-      <div><a class="btn" id="jf-btn" href="#" style="display:none">Open Jellyfin</a></div>
+  <section class="card">
+    <div class="chart-head">
+      <h3>Live traffic</h3>
+      <div class="toggle" id="range"><button data-r="60">1m</button><button data-r="300" class="on">5m</button><button data-r="900">15m</button></div>
+      <span class="label">Through the VPN tunnel</span>
     </div>
-    <div class="card svc off" id="svc-tailscale">
-      <div class="top"><div class="name"><span class="icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></span>Tailscale</div><span class="pill" id="ts-pill">-</span></div>
-      <p id="ts-text">Reach this page and the Pi from anywhere.</p>
-    </div>
-    <div class="card svc info" style="grid-column:1/-1">
-      <div class="top"><div class="name"><span class="icon"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Hotel or train login</div><span class="pill">Guide</span></div>
-      <ol class="steps">
-        <li>Plug in the Pi. Join <b>TobiNet</b> on your phone.</li>
-        <li>Dashboard → <b>WiFi client</b> → pick the hotel network → connect.</li>
-        <li>Tap the button below. The hotel's login page should appear. Log in.</li>
-        <li>Come back here. The top card should turn green.</li>
-      </ol>
-      <div class="actions" style="margin-top:6px">
-        <a class="btn primary" href="http://neverssl.com" target="_blank" rel="noopener">Open hotel login page</a>
-        <a class="btn" href="/wpa_conf">WiFi client</a>
-      </div>
-    </div>
-  </div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Download<b class="num" id="lg-rx">0</b></span><span><i style="background:var(--violet)"></i>Upload<b class="num" id="lg-tx">0</b></span></div>
+    <div class="stage"><svg id="chart" viewBox="0 0 600 200" preserveAspectRatio="none" aria-label="Traffic chart"></svg></div>
+  </section>
 
-  <footer>Served by the Pi itself. Works even when the internet is cut.</footer>
-</div>
+  <div class="tabs" id="tabs"><button class="on" data-p="services">Services</button><button data-p="travel">Hotel login</button><button data-p="uplink">Internet source</button></div>
+
+  <section class="card panel on" id="p-services">
+    <table class="table">
+      <thead><tr><th>Service</th><th>Status</th><th class="hide-sm">Details</th><th class="right"></th></tr></thead>
+      <tbody id="svc"></tbody>
+    </table>
+  </section>
+
+  <section class="card panel" id="p-travel">
+    <div class="card-title"><h3>Getting online at a hotel or on a train</h3><p>Your phone never joins the hotel WiFi. The Pi does, and you log in through it.</p></div>
+    <ol class="steps">
+      <li><b>Plug in the Pi</b><span>TobiNet appears within 2 minutes, even with no internet.</span></li>
+      <li><b>Join TobiNet on your phone</b><span>No internet yet. That's expected.</span></li>
+      <li><b>Connect the Pi to the hotel WiFi</b><span>RaspAP → WiFi client → pick the network → connect.</span></li>
+      <li><b>Open the hotel login page</b><span>Tap the button below and log in on the hotel's page.</span></li>
+      <li><b>Check this page turns green</b><span>The top card should say Protected.</span></li>
+    </ol>
+    <div class="btns" style="padding:0 20px 16px;margin:0">
+      <a class="btn primary" href="http://neverssl.com" target="_blank" rel="noopener">Open hotel login page</a>
+      <a class="btn" href="/wpa_conf">WiFi client</a>
+    </div>
+    <p class="note">If the login page won't appear, switch the VPN off, log in, then switch it back on.</p>
+  </section>
+
+  <section class="card panel" id="p-uplink">
+    <div class="card-title"><h3 id="up-ssid">-</h3><p>The WiFi the Pi is using for internet right now.</p></div>
+    <div class="kv" style="margin:16px 20px 20px">
+      <div><span>Signal</span><b class="num" id="up-sig">-</b></div>
+      <div><span>Quality</span><b id="up-q">-</b></div>
+      <div><span>Hotspot</span><b id="up-hs">-</b></div>
+    </div>
+  </section>
+
+  <p class="footer">Served by the Pi itself. Works even when the internet is cut.</p>
+</main>
 
 <script>
-// Sample data, used only when this file is opened on a computer for preview.
-const DEMO = {"updated":0,"vpn":{"state":"protected","handshake_age":42,"country":"US","server":"","rx":734003200,"tx":81788928},
-  "uplink":{"ssid":"Hotel-Guest-WiFi","signal":-58},"hotspot":{"state":"running","devices":2},
-  "adblock":{"state":"on","blocklist":152340},"jellyfin":{"state":"not_installed"},
-  "tailscale":{"state":"not_installed","ip":""},"system":{"temp":47.3,"uptime":15400,"load":0.18}};
-
 const $ = id => document.getElementById(id);
-const tone = (el, t) => { el.classList.remove("ok","bad","warn","info","off"); el.classList.add(t); };
-const bytes = n => { if (n == null) return "-"; const u=["B","KB","MB","GB","TB"]; let i=0; while(n>=1024&&i<4){n/=1024;i++} return (i?n.toFixed(1):n)+" "+u[i]; };
-const dur = s => { if (s == null) return "-"; if (s<60) return s+"s"; if (s<3600) return Math.floor(s/60)+"m"; if (s<86400) return Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m"; return Math.floor(s/86400)+"d "+Math.floor(s%86400/3600)+"h"; };
-const ago = s => s == null ? "-" : dur(s)+" ago";
-const flag = cc => cc && cc.length===2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt())) + " " + cc.toUpperCase() : "-";
+const setTone = (el, t) => { el.classList.remove("ok","bad","warn","off","info"); el.classList.add(t); };
+const bytes = n => { if (n == null) return "-"; const u=["B","KB","MB","GB","TB"]; let i=0; while(n>=1024&&i<4){n/=1024;i++} return (i?n.toFixed(n<10?2:1):Math.round(n))+" "+u[i]; };
+const rate = n => bytes(n)+"/s";
+const dur = s => { if (s == null) return "-"; s=Math.round(s); if (s<60) return s+"s"; if (s<3600) return Math.floor(s/60)+"m "+(s%60)+"s"; if (s<86400) return Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m"; return Math.floor(s/86400)+"d "+Math.floor(s%86400/3600)+"h"; };
+const flag = cc => cc && cc.length===2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt()))+" "+cc.toUpperCase() : "-";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Theme toggle, remembered on this phone when storage is available
+try { const t = localStorage.getItem("tobinet-theme"); if (t) document.documentElement.dataset.theme = t; } catch(e){}
+$("theme").onclick = () => { const r=document.documentElement; r.dataset.theme = r.dataset.theme==="dark"?"light":"dark"; try{localStorage.setItem("tobinet-theme",r.dataset.theme)}catch(e){} };
+
+// Tabs
+$("tabs").onclick = e => { const b=e.target.closest("button"); if(!b) return;
+  [...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p)); };
+
+// Live traffic chart
+let RANGE = 300; const hist = []; let prev = null;
+$("range").onclick = e => { const b=e.target.closest("button"); if(!b) return; RANGE=+b.dataset.r;
+  [...$("range").children].forEach(x=>x.classList.toggle("on",x===b)); drawChart(); };
+function drawChart(){
+  const W=600,H=200,P=4, now=Date.now()/1000, pts=hist.filter(p=>p.t>now-RANGE);
+  const max=Math.max(1024, ...pts.map(p=>Math.max(p.rx,p.tx)))*1.15;
+  const x=t=>W-(now-t)/RANGE*W, y=v=>H-P-(v/max)*(H-2*P);
+  const line=k=>pts.length<2?"":"M"+pts.map(p=>x(p.t).toFixed(1)+","+y(p[k]).toFixed(1)).join("L");
+  const area=k=>pts.length<2?"":line(k)+`L${x(pts[pts.length-1].t).toFixed(1)},${H}L${x(pts[0].t).toFixed(1)},${H}Z`;
+  const grid=[.25,.5,.75].map(f=>`<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="var(--border)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join("");
+  $("chart").innerHTML = `<defs>
+    <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stop-color="var(--blue)" stop-opacity=".45"/><stop offset="95%" stop-color="var(--blue)" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stop-color="var(--violet)" stop-opacity=".4"/><stop offset="95%" stop-color="var(--violet)" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${area("rx")}" fill="url(#gr)"/><path d="${line("rx")}" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path d="${area("tx")}" fill="url(#gt)"/><path d="${line("tx")}" fill="none" stroke="var(--violet)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    ${pts.length<2?`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="13">Collecting data…</text>`:""}`;
+}
 
 const VPN = {
-  protected:   ["ok",  "VPN connected", "Protected",   "VPN is up. Everything on TobiNet is encrypted before it leaves the Pi."],
-  blocked:     ["bad", "Kill switch active", "Internet blocked", "The VPN server went silent, so the kill switch cut the internet. Nothing is leaking. Try another country in VPN settings."],
-  unprotected: ["warn","Not protected", "VPN is off",  "Traffic is going out without the VPN. Turn it on in VPN settings."]
+  protected:  {tone:"ok",  badge:"VPN connected",      title:"Protected",        ks:"Armed",
+               desc:"Everything on TobiNet is encrypted before it leaves the Pi."},
+  blocked:    {tone:"bad", badge:"Kill switch active", title:"Internet blocked", ks:"Triggered",
+               desc:"The VPN server went silent, so the kill switch cut the internet. Nothing is leaking. Try another country in VPN settings."},
+  unprotected:{tone:"warn",badge:"VPN off",            title:"Not protected",    ks:"Off",
+               desc:"Traffic is leaving without the VPN. Turn it on in VPN settings."}
+};
+const ICON = {
+  wifi:'<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+  lock:'<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  film:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>'
 };
 
 function render(d){
   const v = VPN[d.vpn.state] || VPN.unprotected;
-  tone($("hero"), v[0]); $("badge").textContent = v[1]; $("title").textContent = v[2]; $("desc").textContent = v[3];
+  setTone($("hero"), v.tone); setTone($("vbadge"), v.tone);
+  $("vbadge-t").textContent = v.badge;
+  $("vtitle").textContent = v.title; $("vdesc").textContent = v.desc; $("ks").textContent = v.ks;
   $("country").textContent = d.vpn.state==="protected" ? flag(d.vpn.country) : "-";
-  $("age").textContent = ago(d.vpn.handshake_age);
-  document.title = "TobiNet: " + v[2];
+  $("age").textContent = d.vpn.handshake_age==null ? "-" : dur(d.vpn.handshake_age)+" ago";
+  document.title = "TobiNet: "+v.title;
 
-  $("devices").textContent = d.hotspot.devices ?? "-";
-  $("data").textContent = bytes((d.vpn.rx||0)+(d.vpn.tx||0));
-  $("datasub").textContent = "↓ "+bytes(d.vpn.rx)+"  ↑ "+bytes(d.vpn.tx);
-  $("adblock").textContent = d.adblock.state==="on" ? "On" : "Off";
-  $("adsub").textContent = d.adblock.state==="on" ? (d.adblock.blocklist||0).toLocaleString()+" domains blocked" : "Not filtering";
+  const t = d.updated, rx = d.vpn.rx||0, tx = d.vpn.tx||0;
+  if (prev && t>prev.t && rx>=prev.rx && tx>=prev.tx) { const dt=t-prev.t; hist.push({t, rx:(rx-prev.rx)/dt, tx:(tx-prev.tx)/dt}); }
+  if (!prev || t!==prev.t) prev = {t, rx, tx};
+  while (hist.length && hist[0].t < Date.now()/1000-900) hist.shift();
+  const last = hist[hist.length-1] || {rx:0,tx:0};
+  $("lg-rx").textContent = rate(last.rx); $("lg-tx").textContent = rate(last.tx);
+  $("rate-badge").textContent = "↓ "+rate(last.rx);
+  $("data").textContent = bytes(rx+tx);
+  $("data-t").textContent = "↓ "+bytes(rx)+"  ↑ "+bytes(tx);
+  drawChart();
 
-  $("uplink").textContent = d.uplink.ssid || "Not connected";
-  const s = d.uplink.signal;
-  if (s == null) { $("signal").textContent = "No signal"; }
-  else {
-    const lvl = s>-60?4 : s>-70?3 : s>-80?2 : 1, word = ["","Weak","Fair","Good","Excellent"][lvl];
-    $("signal").innerHTML = word+" ("+s+" dBm)<span class='bars'>"+[6,9,12,16].map((h,i)=>`<i style="height:${h}px" class="${i<lvl?'on':''}"></i>`).join("")+"</span>";
-  }
+  const n = d.hotspot.devices ?? 0;
+  $("devices").textContent = n; $("dev-t").textContent = n===1 ? "1 device online" : n+" devices online";
 
-  const t = d.system.temp;
-  $("temp").textContent = t==null ? "-" : t.toFixed(1)+"°C";
-  $("tempsub").textContent = t==null ? "-" : t<60 ? "Cool" : t<75 ? "Warm, fan running" : "Hot, check airflow";
-  $("uptime").textContent = dur(d.system.uptime);
-  $("load").textContent = "CPU load "+(d.system.load ?? "-");
+  const ad = d.adblock.state==="on";
+  setTone($("c-ad"), ad?"ok":"warn"); setTone($("ad-badge"), ad?"ok":"warn");
+  $("ad-badge").innerHTML = '<span class="d"></span>'+(ad?"Filtering":"Off");
+  $("adblock").textContent = ad ? (d.adblock.blocklist||0).toLocaleString() : "Off";
 
-  const jf = d.jellyfin.state;
-  tone($("svc-jellyfin"), jf==="running"?"ok":jf==="stopped"?"warn":"off");
-  $("jf-pill").textContent = jf==="running"?"Running":jf==="stopped"?"Stopped":"Not installed yet";
-  $("jf-btn").style.display = jf==="running" ? "inline-flex" : "none";
-  $("jf-btn").href = "http://"+location.hostname+":8096";
+  const tc = d.system.temp;
+  $("temp").textContent = tc==null ? "-" : tc.toFixed(1)+"°C";
+  const tt = tc==null?["off","-"] : tc<60?["ok","Cool"] : tc<75?["warn","Warm"] : ["bad","Hot"];
+  setTone($("c-temp"), tt[0]); $("temp-badge").textContent = tt[1];
+  $("uptime").textContent = "Up "+dur(d.system.uptime); $("load").textContent = "CPU load "+(d.system.load ?? "-");
 
-  const ts = d.tailscale.state;
-  tone($("svc-tailscale"), ts==="Running"?"ok":ts==="not_installed"?"off":"warn");
-  $("ts-pill").textContent = ts==="Running"?"Connected":ts==="not_installed"?"Not installed yet":ts;
-  $("ts-text").innerHTML = ts==="Running" && d.tailscale.ip
-    ? "From anywhere, open <b>http://"+d.tailscale.ip+"/app/tobinet/index.html</b>"
-    : "Reach this page and the Pi from anywhere.";
+  $("up-ssid").textContent = d.uplink.ssid || "Not connected";
+  const s = d.uplink.signal; $("up-sig").textContent = s==null ? "-" : s+" dBm";
+  $("up-q").textContent = s==null ? "-" : s>-60?"Excellent" : s>-70?"Good" : s>-80?"Fair" : "Weak";
+  $("up-hs").textContent = d.hotspot.state==="running" ? "Broadcasting" : "Stopped";
+
+  const host = location.hostname || "10.9.141.1";
+  const jf = d.jellyfin.state, ts = d.tailscale.state;
+  const rows = [
+    ["wifi","TobiNet hotspot", d.hotspot.state==="running"?["ok","Running"]:["bad","Stopped"], n+" devices connected", ""],
+    ["lock","WireGuard VPN", [v.tone, v.badge], d.vpn.state==="protected" ? "Exiting in "+flag(d.vpn.country) : v.title, `<a class="btn sm" href="/wg_conf">Manage</a>`],
+    ["shield","Ad blocking", ad?["ok","Running"]:["warn","Off"], ad ? (d.adblock.blocklist||0).toLocaleString()+" domains" : "Not filtering", ""],
+    ["film","Jellyfin", jf==="running"?["ok","Running"]:jf==="stopped"?["warn","Stopped"]:["off","Not installed"], "Offline films and shows", jf==="running"?`<a class="btn sm" href="http://${esc(host)}:8096">Open</a>`:""],
+    ["globe","Tailscale", ts==="Running"?["ok","Connected"]:ts==="not_installed"?["off","Not installed"]:["warn",esc(ts)], ts==="Running"&&d.tailscale.ip ? "From anywhere: http://"+esc(d.tailscale.ip)+"/app/tobinet/" : "Reach the Pi from anywhere", ""]
+  ];
+  $("svc").innerHTML = rows.map(r=>`<tr>
+    <td><div class="name"><span class="tile"><svg class="ico" viewBox="0 0 24 24">${ICON[r[0]]}</svg></span>${r[1]}</div></td>
+    <td><span class="status ${r[2][0]}"><i></i>${r[2][1]}</span></td>
+    <td class="hide-sm" style="color:var(--muted)">${r[3]}</td>
+    <td class="right">${r[4]}</td></tr>`).join("");
 }
+
+// Sample data for previewing this file on a computer.
+// Add ?state=blocked or ?state=unprotected to the address to preview the other states.
+const isDemo = location.protocol === "file:";
+const demoState = new URLSearchParams(location.search).get("state") || "protected";
+let demoRx = 6.2e8, demoTx = 7.9e7;
+function demo(){
+  demoRx += 5.5e5 + Math.random()*1.5e5; demoTx += 8e4 + Math.random()*2e4;
+  return {updated:Date.now()/1000,
+    vpn:{state:demoState,handshake_age:demoState==="blocked"?212:demoState==="protected"?42:null,country:"US",server:"",rx:demoRx,tx:demoTx},
+    uplink:{ssid:"Hotel-Guest-WiFi",signal:-61},hotspot:{state:"running",devices:2},
+    adblock:{state:"on",blocklist:152340},jellyfin:{state:"not_installed"},tailscale:{state:"not_installed",ip:""},
+    system:{temp:47.3,uptime:15400,load:0.18}};
+}
+if (isDemo) { const t0=Date.now()/1000; for (let i=60;i>0;i--){ hist.push({t:t0-i*5, rx:1.1e5+Math.sin(i/5)*5e4+Math.sin(i/2.3)*1.5e4+Math.random()*1.2e4, tx:1.6e4+Math.sin(i/4)*6e3+Math.random()*3e3}); } }
 
 let lastOk = 0;
 async function tick(){
-  if (location.protocol === "file:") { DEMO.updated = Date.now()/1000; render(DEMO); $("updated").textContent = "Preview with sample data"; return; }
+  if (isDemo) { render(demo()); $("updated").textContent = "Preview"; return; }
   try {
     const r = await fetch("status.json?t="+Date.now(), {cache:"no-store"});
-    const d = await r.json(); render(d); lastOk = Date.now();
-    $("offline").style.display = "none";
-    $("updated").textContent = "Updated "+ago(Math.max(0, Math.round(Date.now()/1000 - d.updated)));
-  } catch(e) {
-    if (Date.now() - lastOk > 20000) $("offline").style.display = "block";
-  }
+    const d = await r.json(); render(d); lastOk = Date.now(); $("alert").style.display = "none";
+    const a = Math.max(0, Math.round(Date.now()/1000 - d.updated)); $("updated").textContent = a<20 ? "Live" : "Updated "+a+"s ago";
+  } catch(e) { if (Date.now()-lastOk > 20000) { $("alert").style.display = "flex"; $("updated").textContent = "Offline"; } }
 }
 tick(); setInterval(tick, 5000);
 </script>
