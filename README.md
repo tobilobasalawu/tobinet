@@ -27,7 +27,7 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
 | TobiNet hotspot (RaspAP) | ✅ Working |
 | Ad blocking | ✅ Working |
 | VPN (WireGuard, Proton VPN free plan) | ✅ Working |
-| Kill switch | 🟡 Enabled, leak test in progress |
+| Kill switch | ✅ Working, leak test passed |
 | Status page and VPN warning light | ⬜ Planned |
 | Tailscale (reach the Pi from anywhere) | ⬜ Planned |
 | Jellyfin (offline films) | ⬜ Planned |
@@ -145,9 +145,25 @@ sudo systemctl restart dnsmasq
 
 Checked with ipleak.net on my phone: traffic exits in another country, no ISP DNS servers visible.
 
-Kill switch: enabled in RaspAP. Leak test in progress.
+**Kill switch.** Enabled in RaspAP when uploading the config ("Apply iptables rules" on wlan1, "Enable kill switch" on, NTP and captive portal allowed, DNS to the uplink not allowed).
+
+**My first test was wrong.** I stopped the VPN from the dashboard and my real UK address showed up. But a proper stop also removes the kill switch rules, so that test proved nothing. What the kill switch protects against is the VPN server going silent while the tunnel is still "up", for example when hotel WiFi drops.
+
+**The proper test:** pretend the VPN server died by blocking its address on the Pi.
+
+```bash
+sudo wg show | grep endpoint                      # find the server address
+sudo iptables -I OUTPUT -d <server-ip> -j DROP    # "kill" the server
+sudo wg show | grep handshake                     # wait until over 2 minutes
+# phone on TobiNet: open a new site -> nothing loads = pass
+sudo iptables -D OUTPUT -d <server-ip> -j DROP    # undo
+```
+
+Result: nothing loaded on my phone, not even messaging apps. No fallback to my real connection. **Pass.**
 
 ## Known issues
+
+- **Stopping the VPN on purpose turns the kill switch off too.** That's how RaspAP's rules work. It only protects against the VPN failing, not against me switching it off.
 
 - **The Pi's own DNS** still points at the ISP while the VPN is on, so things like software updates on the Pi fail during VPN use. Devices on TobiNet are not affected.
 - **Speed.** TobiNet runs on 2.4 GHz 802.11n for range. At home it reached about 70% of my 8 Mbps broadband. The broadband is the bottleneck, not the Pi.
@@ -165,7 +181,6 @@ Never committed to this repo: WireGuard keys, WiFi passwords, dashboard password
 
 ## Roadmap
 
-- [ ] Finish kill switch leak test
 - [ ] Status page: VPN on or off, country, connected devices, temperature
 - [ ] Pi LED shows VPN status (green = protected, flashing red = VPN down)
 - [ ] Fix the Pi's own DNS while the VPN is on
