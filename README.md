@@ -197,8 +197,14 @@ Never committed to this repo: WireGuard keys, WiFi passwords, dashboard password
 
 ## Roadmap
 
-- [ ] Fix the Pi's own DNS while the VPN is on
-- [ ] Tailscale
-- [ ] Jellyfin for offline films
-- [ ] Hotel login page test using my phone's hotspot as a fake hotel
-- [ ] Hardening: open ports check, review every default
+- [ ] Hardening: firewall the hotel side (dashboard and SSH reachable from TobiNet only), fix the Pi's own DNS while the VPN is on, open ports check
+- [ ] SD card backup image
+- [ ] Automatic security updates
+- [ ] Tailscale: remote access and exit node
+- [ ] Jellyfin: offline films from a USB stick
+- [ ] 5 GHz option for TobiNet
+- [ ] iPhone over USB as an internet source
+- [ ] Hotel login page test, using my phone's hotspot as a fake hotel
+- [ ] Control centre v3: daily data usage chart, named device list
+- [ ] One install script that rebuilds everything, tested on a fresh card
+- [ ] Kill switch demo video
