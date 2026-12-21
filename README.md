@@ -44,6 +44,8 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
 
 Bought on Amazon, 30 November 2026.
 
+<img src="photos/00-parts.jpg" alt="Parts laid out: Raspberry Pi 5 with active cooler, black aluminium case, microSD card, TP-Link USB WiFi dongle" width="400">
+
 ## How it works, in plain terms
 
 - **Two WiFi radios.** The Pi's built-in WiFi is the way in: it joins the hotel network. The USB dongle is the way out: it broadcasts TobiNet. One radio can't comfortably do both jobs.
