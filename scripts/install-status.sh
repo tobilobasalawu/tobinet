@@ -1,19 +1,21 @@
 #!/bin/bash
 # Installs the TobiNet status page and LED script.
-# Run on the Pi, from the folder that holds tobinet-status.sh:
+# Run on the Pi, from the folder that holds tobinet-status.sh and tobinet.html:
 #   sudo bash install-status.sh
 set -e
 
 if [ "$(id -u)" -ne 0 ]; then echo "Run with sudo: sudo bash install-status.sh"; exit 1; fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-echo "1/4 Copying the status script"
+echo "1/4 Copying the status script and control centre page"
 install -m 755 "$HERE/tobinet-status.sh" /usr/local/bin/tobinet-status.sh
+install -m 644 "$HERE/tobinet.html" /var/www/html/tobinet.html
+rm -f /var/www/html/status.html   # old version
 
 echo "2/4 Creating the service (what to run)"
 cat > /etc/systemd/system/tobinet-status.service <<'EOF'
 [Unit]
-Description=TobiNet status page and LEDs
+Description=TobiNet control centre data and LEDs
 
 [Service]
 Type=oneshot
@@ -40,4 +42,4 @@ systemctl enable --now tobinet-status.timer
 /usr/local/bin/tobinet-status.sh
 
 echo
-echo "Done. Open http://10.9.141.1/status.html on TobiNet."
+echo "Done. Open http://10.9.141.1/tobinet.html on TobiNet."

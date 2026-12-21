@@ -28,7 +28,7 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
 | Ad blocking | ✅ Working |
 | VPN (WireGuard, Proton VPN free plan) | ✅ Working |
 | Kill switch | ✅ Working, leak test passed |
-| Status page and VPN warning light | 🟡 Written, not yet run on the Pi |
+| Control centre page and VPN warning light | 🟡 Written, not yet run on the Pi |
 | Tailscale (reach the Pi from anywhere) | ⬜ Planned |
 | Jellyfin (offline films) | ⬜ Planned |
 | Hotel login page (captive portal) test | ⬜ Planned |
@@ -163,9 +163,11 @@ sudo iptables -D OUTPUT -d <server-ip> -j DROP    # undo
 
 Result: nothing loaded on my phone, not even messaging apps. No fallback to my real connection. **Pass.**
 
-### Status page and warning light
+### Control centre page and warning light
 
-A script checks the VPN every 15 seconds and updates a page at `http://10.9.141.1/status.html` and the Pi's LEDs. The page comes from the Pi itself, so it still works when the kill switch has cut the internet.
+A phone-friendly page at `http://10.9.141.1/tobinet.html` shows everything at a glance: VPN state, exit country, devices on TobiNet, data used, ad blocking, which WiFi the Pi is using for internet, temperature, and tiles for Jellyfin, Tailscale and hotel login. Services that aren't installed yet show "Not installed yet" and light up by themselves once they are.
+
+How it works: a script (`tobinet-status.sh`) runs every 15 seconds, writes `tobinet.json` and sets the Pi's LEDs. The page (`tobinet.html`) reads that file every 5 seconds. Everything is in one file with nothing loaded from the internet, so the page still works when the kill switch has cut the connection.
 
 | State | Page | Pi LED | Meaning |
 |---|---|---|---|
