@@ -28,7 +28,7 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
 | Ad blocking | ✅ Working |
 | VPN (WireGuard, Proton VPN free plan) | ✅ Working |
 | Kill switch | ✅ Working, leak test passed |
-| Status page and VPN warning light | ⬜ Planned |
+| Status page and VPN warning light | 🟡 Written, not yet run on the Pi |
 | Tailscale (reach the Pi from anywhere) | ⬜ Planned |
 | Jellyfin (offline films) | ⬜ Planned |
 | Hotel login page (captive portal) test | ⬜ Planned |
@@ -163,6 +163,18 @@ sudo iptables -D OUTPUT -d <server-ip> -j DROP    # undo
 
 Result: nothing loaded on my phone, not even messaging apps. No fallback to my real connection. **Pass.**
 
+### Status page and warning light
+
+A script checks the VPN every 15 seconds and updates a page at `http://10.9.141.1/status.html` and the Pi's LEDs. The page comes from the Pi itself, so it still works when the kill switch has cut the internet.
+
+| State | Page | Pi LED | Meaning |
+|---|---|---|---|
+| Protected | green | green, steady | VPN up, traffic encrypted |
+| Blocked | red | red, flashing | VPN server went silent, kill switch cut the internet |
+| Unprotected | orange | red, steady | VPN switched off, traffic going out normally |
+
+Files: [`scripts/`](scripts/). Install with `sudo bash install-status.sh`, remove with `sudo bash uninstall-status.sh`.
+
 ## Known issues
 
 - **Stopping the VPN on purpose turns the kill switch off too.** That's how RaspAP's rules work. It only protects against the VPN failing, not against me switching it off.
@@ -183,8 +195,7 @@ Never committed to this repo: WireGuard keys, WiFi passwords, dashboard password
 
 ## Roadmap
 
-- [ ] Status page: VPN on or off, country, connected devices, temperature
-- [ ] Pi LED shows VPN status (green = protected, flashing red = VPN down)
+- [ ] Run the status page on the Pi and confirm all three states
 - [ ] Fix the Pi's own DNS while the VPN is on
 - [ ] Tailscale
 - [ ] Jellyfin for offline films
