@@ -1,0 +1,16 @@
+# /etc/dnsmasq.d/095_upstream.conf
+#
+# Why this file exists:
+# By default the Pi asked my home ISP's DNS servers (TalkTalk) to look up
+# website names. With the VPN on, my traffic comes from another country,
+# and TalkTalk's servers ignore requests from outside their network.
+# Result: VPN connected, but no website would load.
+#
+# Fix: stop using the ISP's DNS and use public ones that answer anyone.
+
+# Ignore the ISP DNS servers listed in /etc/resolv.conf
+no-resolv
+
+# Use Cloudflare and Quad9 instead
+server=1.1.1.1
+server=9.9.9.9

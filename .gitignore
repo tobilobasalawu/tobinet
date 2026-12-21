@@ -1,0 +1,23 @@
+# TobiNet .gitignore
+# Rule: nothing secret ever goes in this repo.
+
+# WireGuard / VPN files. These contain private keys.
+*.conf
+!*.conf.example
+*.key
+*.pem
+wg*.conf
+
+# WiFi and hotspot settings. These contain passwords.
+wpa_supplicant*
+hostapd.conf
+*.nmconnection
+
+# Tailscale auth keys, API keys, environment files
+.env
+.env.*
+*authkey*
+secrets/
+
+# macOS junk
+.DS_Store

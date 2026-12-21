@@ -1,0 +1,171 @@
+# TobiNet
+
+A Raspberry Pi 5 travel router I built over Christmas 2026.
+
+It joins hotel, train or Airbnb WiFi, then creates my own private WiFi network called **TobiNet**. My phone and laptop only ever join TobiNet. Everything they send goes through the Pi, which blocks ads and sends all traffic through an encrypted VPN tunnel.
+
+This is an honest build log. It says what works, what doesn't yet, and what went wrong along the way.
+
+```
+Hotel WiFi  ->  Pi built-in WiFi (wlan0)
+                        |
+                 Raspberry Pi 5
+            (ad blocker + VPN tunnel)
+                        |
+   USB WiFi dongle (wlan1)  ->  TobiNet  ->  my phone and laptop
+```
+
+## Status
+
+| Feature | Status |
+|---|---|
+| Hardware built, cooler fitted | ✅ Working |
+| Raspberry Pi OS Lite 64-bit, SSH key login only | ✅ Working |
+| Second WiFi radio (USB dongle) | ✅ Working, no driver install needed |
+| TobiNet hotspot (RaspAP) | ✅ Working |
+| Ad blocking | ✅ Working |
+| VPN (WireGuard, Proton VPN free plan) | ✅ Working |
+| Kill switch | 🟡 Enabled, leak test in progress |
+| Status page and VPN warning light | ⬜ Planned |
+| Tailscale (reach the Pi from anywhere) | ⬜ Planned |
+| Jellyfin (offline films) | ⬜ Planned |
+| Hotel login page (captive portal) test | ⬜ Planned |
+
+## Parts
+
+| Part | Price |
+|---|---|
+| iRasptek Raspberry Pi 5 starter kit, 8GB (Pi, 27W power supply, 128GB microSD, aluminium case, active cooler, cables) | £234.99 |
+| TP-Link Archer T2U Nano AC600 USB WiFi dongle | £7.02 |
+| Proton VPN free plan | £0 |
+| **Total** | **£242.01** |
+
+Bought on Amazon, 30 November 2026.
+
+## How it works, in plain terms
+
+- **Two WiFi radios.** The Pi's built-in WiFi is the way in: it joins the hotel network. The USB dongle is the way out: it broadcasts TobiNet. One radio can't comfortably do both jobs.
+- **The hotel only sees one device.** My phone and laptop hide behind the Pi.
+- **Ad blocking.** When a device asks "where is this ad server?", the Pi answers "nowhere", so the ad never loads.
+- **VPN.** All TobiNet traffic is wrapped in an encrypted tunnel to a VPN server. The hotel sees scrambled data going to one place, not which sites I visit.
+- **Kill switch.** If the VPN drops, traffic stops instead of quietly going out unprotected.
+
+## Build log
+
+### Phase 0: Hardware
+
+Fitted the active cooler (two spring push-pins, no screws), plugged the fan into the FAN socket, closed the case, plugged the dongle into a **black USB 2 port**. The blue USB 3 ports give off radio noise that can interfere with 2.4 GHz WiFi.
+
+### Phase 1: Operating system
+
+Flashed a fresh **Raspberry Pi OS Lite (64-bit)** with Raspberry Pi Imager instead of using the seller's pre-installed card, so I know exactly what's on it. Set hostname, user, WiFi and SSH in Imager before first boot, so no monitor or keyboard was ever needed.
+
+In the commands below, replace `<username>` with the user you created in Imager.
+
+```bash
+ping tobinet.local                                   # find the Pi
+ssh <username>@tobinet.local                               # log in
+sudo apt update && sudo apt full-upgrade -y          # updates
+sudo reboot
+
+# SSH key login, from the Mac
+ssh-keygen -t ed25519 -C "my-mac"
+ssh-copy-id <username>@tobinet.local
+
+# Turn off password login, on the Pi
+echo "PasswordAuthentication no" | sudo tee /etc/ssh/sshd_config.d/00-no-password.conf
+sudo systemctl restart ssh
+```
+
+Tested from a second terminal before closing the first, so I couldn't lock myself out.
+
+### Phase 2: Second WiFi radio
+
+The plan said this dongle needs a driver installed by hand. **It didn't.** On Linux 6.18 the driver for its chip (Realtek RTL8811AU, USB ID `2357:011e`) is built in.
+
+```bash
+lsusb        # shows the dongle
+ip link      # shows wlan1
+iw phy $(cat /sys/class/net/wlan1/phy80211/name) info | grep -A 8 "Supported interface modes"
+             # must include "* AP", meaning it can broadcast a network
+```
+
+### Phase 3: Hotspot (RaspAP 3.6.1)
+
+```bash
+curl -sL https://install.raspap.com | bash
+```
+
+**Problem 1: the dashboard wouldn't load.** The web server started before the installer finished. Fix: `sudo systemctl restart lighttpd`.
+
+**Problem 2: RaspAP put the hotspot on the wrong radio.** By default it uses the built-in WiFi (wlan0), the same radio connected to the internet. That left wlan0 with two jobs and two addresses, and made connections to the Pi slow and unreliable.
+
+Fix: in the dashboard, moved the hotspot to the dongle (**wlan1**) and named it TobiNet. Then removed the leftover wlan0 hotspot settings:
+
+```bash
+sudo cp /etc/dhcpcd.conf /etc/dhcpcd.conf.bak
+sudo sed -i '/^interface wlan0/,/^$/d' /etc/dhcpcd.conf
+sudo mv /etc/dnsmasq.d/090_wlan0.conf ~/090_wlan0.conf.bak
+sudo reboot
+```
+
+While the connection was flaky, I reached the dashboard through an SSH tunnel:
+
+```bash
+ssh -L 8080:localhost:80 <username>@tobinet.local   # then open http://localhost:8080
+```
+
+Changed the dashboard login from the default `admin` / `secret`.
+
+### Phase 4: Ad blocking
+
+The plan said Pi-hole. I used **RaspAP's built-in ad blocker** instead. Pi-hole and RaspAP both want to run the Pi's DNS, and running both is a common way this kind of build breaks. Pi-hole may come later.
+
+Test:
+
+```bash
+dig +short doubleclick.net @10.9.141.1   # 0.0.0.0 means blocked
+dig +short bbc.co.uk @10.9.141.1         # real addresses, normal sites still work
+```
+
+### Phase 5: VPN and kill switch
+
+Used a WireGuard config file from **Proton VPN's free plan**. The Pi counts as one device but protects everything on TobiNet.
+
+**Problem: VPN connected, but no website loaded.** The tunnel worked (fetching a site by its IP address worked), but name lookups failed. The Pi was asking my ISP's DNS servers, which ignore requests coming from another country. Fix: point the Pi's DNS at public servers instead. See [`configs/dnsmasq/095_upstream.conf.example`](configs/dnsmasq/095_upstream.conf.example).
+
+```bash
+printf "no-resolv\nserver=1.1.1.1\nserver=9.9.9.9\n" | sudo tee /etc/dnsmasq.d/095_upstream.conf
+sudo systemctl restart dnsmasq
+```
+
+Checked with ipleak.net on my phone: traffic exits in another country, no ISP DNS servers visible.
+
+Kill switch: enabled in RaspAP. Leak test in progress.
+
+## Known issues
+
+- **The Pi's own DNS** still points at the ISP while the VPN is on, so things like software updates on the Pi fail during VPN use. Devices on TobiNet are not affected.
+- **Speed.** TobiNet runs on 2.4 GHz 802.11n for range. At home it reached about 70% of my 8 Mbps broadband. The broadband is the bottleneck, not the Pi.
+- **Range.** The dongle's antenna is small. TobiNet covers about one room.
+
+## Decisions and scope cuts
+
+- **RaspAP ad blocker instead of Pi-hole**, to avoid two programs fighting over DNS.
+- **Proton VPN free** instead of a paid VPN, to build and test at £0. Upgrading is just swapping one file.
+- **Agent harness dropped.** It was on the original plan but isn't part of what this device needs to do.
+
+## Security
+
+Never committed to this repo: WireGuard keys, WiFi passwords, dashboard passwords, Tailscale auth keys, API keys. The `.gitignore` blocks `.conf` files for this reason. Example configs end in `.conf.example` and contain no secrets.
+
+## Roadmap
+
+- [ ] Finish kill switch leak test
+- [ ] Status page: VPN on or off, country, connected devices, temperature
+- [ ] Pi LED shows VPN status (green = protected, flashing red = VPN down)
+- [ ] Fix the Pi's own DNS while the VPN is on
+- [ ] Tailscale
+- [ ] Jellyfin for offline films
+- [ ] Hotel login page test using my phone's hotspot as a fake hotel
+- [ ] Hardening: open ports check, review every default
