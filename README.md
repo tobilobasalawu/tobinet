@@ -28,7 +28,7 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
 | Ad blocking | ✅ Working |
 | VPN (WireGuard, Proton VPN free plan) | ✅ Working |
 | Kill switch | ✅ Working, leak test passed |
-| Control centre page and VPN warning light | 🟡 Written, not yet run on the Pi |
+| Control centre page and VPN warning light | ✅ Working |
 | Tailscale (reach the Pi from anywhere) | ⬜ Planned |
 | Jellyfin (offline films) | ⬜ Planned |
 | Hotel login page (captive portal) test | ⬜ Planned |
@@ -197,7 +197,6 @@ Never committed to this repo: WireGuard keys, WiFi passwords, dashboard password
 
 ## Roadmap
 
-- [ ] Run the status page on the Pi and confirm all three states
 - [ ] Fix the Pi's own DNS while the VPN is on
 - [ ] Tailscale
 - [ ] Jellyfin for offline films
