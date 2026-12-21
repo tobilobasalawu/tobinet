@@ -165,9 +165,9 @@ Result: nothing loaded on my phone, not even messaging apps. No fallback to my r
 
 ### Control centre page and warning light
 
-A phone-friendly page at `http://10.9.141.1/tobinet.html` shows everything at a glance: VPN state, exit country, devices on TobiNet, data used, ad blocking, which WiFi the Pi is using for internet, temperature, and tiles for Jellyfin, Tailscale and hotel login. Services that aren't installed yet show "Not installed yet" and light up by themselves once they are.
+A phone-friendly page at `http://10.9.141.1/app/tobinet/index.html` shows everything at a glance: VPN state, exit country, devices on TobiNet, data used, ad blocking, which WiFi the Pi is using for internet, temperature, and tiles for Jellyfin, Tailscale and hotel login. Services that aren't installed yet show "Not installed yet" and light up by themselves once they are.
 
-How it works: a script (`tobinet-status.sh`) runs every 15 seconds, writes `tobinet.json` and sets the Pi's LEDs. The page (`tobinet.html`) reads that file every 5 seconds. Everything is in one file with nothing loaded from the internet, so the page still works when the kill switch has cut the connection.
+How it works: a script (`tobinet-status.sh`) runs every 15 seconds, writes `status.json` and sets the Pi's LEDs. The page (`tobinet.html`) reads that file every 5 seconds. It lives under `/app/` because RaspAP's web server sends every other address to its own dashboard. Everything is in one file with nothing loaded from the internet, so the page still works when the kill switch has cut the connection.
 
 | State | Page | Pi LED | Meaning |
 |---|---|---|---|

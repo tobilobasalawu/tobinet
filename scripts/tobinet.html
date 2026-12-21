@@ -214,7 +214,7 @@ function render(d){
   tone($("svc-tailscale"), ts==="Running"?"ok":ts==="not_installed"?"off":"warn");
   $("ts-pill").textContent = ts==="Running"?"Connected":ts==="not_installed"?"Not installed yet":ts;
   $("ts-text").innerHTML = ts==="Running" && d.tailscale.ip
-    ? "From anywhere, open <b>http://"+d.tailscale.ip+"/tobinet.html</b>"
+    ? "From anywhere, open <b>http://"+d.tailscale.ip+"/app/tobinet/index.html</b>"
     : "Reach this page and the Pi from anywhere.";
 }
 
@@ -222,7 +222,7 @@ let lastOk = 0;
 async function tick(){
   if (location.protocol === "file:") { DEMO.updated = Date.now()/1000; render(DEMO); $("updated").textContent = "Preview with sample data"; return; }
   try {
-    const r = await fetch("/tobinet.json?t="+Date.now(), {cache:"no-store"});
+    const r = await fetch("status.json?t="+Date.now(), {cache:"no-store"});
     const d = await r.json(); render(d); lastOk = Date.now();
     $("offline").style.display = "none";
     $("updated").textContent = "Updated "+ago(Math.max(0, Math.round(Date.now()/1000 - d.updated)));

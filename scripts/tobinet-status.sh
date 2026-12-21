@@ -1,5 +1,5 @@
 #!/bin/bash
-# TobiNet status: checks everything every 15 seconds, writes /var/www/html/tobinet.json
+# TobiNet status: checks everything every 15 seconds, writes /var/www/html/app/tobinet/status.json
 # (read by the control centre page, tobinet.html) and sets the Pi's LEDs. Needs root.
 #
 # VPN states:
@@ -7,7 +7,7 @@
 #   blocked     VPN up but the server went silent, kill switch cuts the internet
 #   unprotected VPN switched off, traffic goes out normally
 
-OUT="/var/www/html/tobinet.json"
+OUT="/var/www/html/app/tobinet/status.json"
 STALE=180   # seconds without a handshake before the VPN counts as dead
 
 esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
