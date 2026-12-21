@@ -15,6 +15,8 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
    USB WiFi dongle (wlan1)  ->  TobiNet  ->  my phone and laptop
 ```
 
+<img src="photos/04-first-boot.jpg" alt="TobiNet: Raspberry Pi 5 in a black case with a USB WiFi dongle, first boot" width="500">
+
 ## Status
 
 | Feature | Status |
@@ -55,6 +57,8 @@ Bought on Amazon, 30 November 2026.
 ### Phase 0: Hardware
 
 Fitted the active cooler (two spring push-pins, no screws), plugged the fan into the FAN socket, closed the case, plugged the dongle into a **black USB 2 port**. The blue USB 3 ports give off radio noise that can interfere with 2.4 GHz WiFi.
+
+<img src="photos/01-cooler-fitted.jpg" alt="Active cooler fitted on the Pi 5" width="320"> <img src="photos/03-dongle-in.jpg" alt="USB WiFi dongle in a black USB 2 port" width="320">
 
 ### Phase 1: Operating system
 

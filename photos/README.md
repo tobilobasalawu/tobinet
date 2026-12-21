@@ -1,10 +1,10 @@
 # Photos
 
-Photos of the actual build go here. Pi only, no screenshots.
+Photos of the actual build. Pi only, no screenshots.
 
-Suggested names:
-- `01-parts.jpg`
-- `02-cooler-fitted.jpg`
-- `03-case-assembled.jpg`
-- `04-first-boot.jpg`
-- `05-finished.jpg`
+| File | What it shows |
+|---|---|
+| `01-cooler-fitted.jpg` | Active cooler pushed in, fan cable in the FAN socket |
+| `02-sd-card-in.jpg` | Underside of the case, microSD card in its slot |
+| `03-dongle-in.jpg` | USB WiFi dongle in a black USB 2 port |
+| `04-first-boot.jpg` | Case closed, first boot, dongle light on |
