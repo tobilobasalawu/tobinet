@@ -29,8 +29,8 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
 | VPN (WireGuard, Proton VPN free plan) | ✅ Working |
 | Kill switch | ✅ Working, leak test passed |
 | Control centre page and VPN warning light | ✅ Working |
-| Tailscale (reach the Pi from anywhere) | ⬜ Planned |
-| Jellyfin (offline films) | ⬜ Planned |
+| Tailscale (reach the Pi from anywhere) | ✅ Working |
+| Jellyfin (offline films) | ✅ Working, tested with no internet |
 | Firewall on the hotel side | ✅ Working |
 | Hotel login page (captive portal) test | ⬜ Planned |
 
@@ -188,6 +188,67 @@ printf 'nameserver 127.0.0.1\nnameserver 1.1.1.1\n' | sudo tee /etc/resolv.conf
 
 Checked: the Pi's own IPv4 and IPv6 traffic both exit in the US through the VPN.
 
+### Phase 8: Automatic security updates
+
+```bash
+sudo apt install -y unattended-upgrades
+echo "unattended-upgrades unattended-upgrades/enable_auto_updates boolean true" | sudo debconf-set-selections
+sudo dpkg-reconfigure -f noninteractive unattended-upgrades
+```
+
+### Phase 6: Tailscale
+
+Lets my phone and laptop reach the Pi from anywhere with internet, privately, without opening any port on a router. The Pi can also be an exit node: my phone's traffic goes through the Pi, then out through the Proton VPN.
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --accept-dns=false --advertise-exit-node
+```
+
+`--accept-dns=false` stops Tailscale replacing the Pi's DNS settings, which would undo the DNS fix.
+
+**Problem 1: Tailscale couldn't log in.** Its logs showed every connection "refused" instantly. Tailscale marks its own traffic (`fwmark 0x80000`) and sends it around other VPNs. RaspAP's kill switch rejected anything leaving outside the Proton tunnel. Fix: let that marked traffic through.
+
+**Problem 2: pages over Tailscale never loaded.** `tailscale ping` worked, but the control centre hung. Tailscale answers pings itself, but page replies come from the web server and leave through `tailscale0`, which the kill switch also rejected (it allows the VPN and local ranges, not Tailscale's `100.x` range). Fix: let traffic out to `tailscale0`.
+
+Both fixes only cover traffic between my own devices, encrypted by Tailscale. Browsing is still covered by the kill switch. They're in [`scripts/tobinet-firewall.sh`](scripts/tobinet-firewall.sh). Trade-off I chose: if Proton drops, Tailscale still works, so I can still log in remotely and fix it.
+
+Also: disabled key expiry for the Pi in the Tailscale admin page, and turned on IP forwarding for the exit node:
+
+```bash
+printf 'net.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = 1\n' | sudo tee /etc/sysctl.d/99-tailscale.conf
+sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+```
+
+Test: phone on 5G only, WiFi off, opened the control centre at the Pi's Tailscale address. Loaded.
+
+**When to carry the Pi and when to leave it at home.** Tailscale needs internet where I am, and everything it sends comes out of my home broadband's slow upload. Good for the control centre, SSH and files. Too slow for films or everyday exit node use. With no internet (train, plane), the Pi has to come with me.
+
+### Phase 7: Jellyfin
+
+Installed with Jellyfin's official script, after checking its checksum:
+
+```bash
+curl -s https://repo.jellyfin.org/install-debuntu.sh -O
+curl -s https://repo.jellyfin.org/install-debuntu.sh.sha256sum -O
+sha256sum -c install-debuntu.sh.sha256sum
+sudo bash install-debuntu.sh
+```
+
+I couldn't find my USB stick, so films live on the SD card in `/srv/media/films` (108 GB free). Setup wizard at `http://10.9.141.1:8096`: Movies library on that folder, remote connections on (Jellyfin counts Tailscale as remote), automatic port mapping off.
+
+**Test from the brief:** phone on TobiNet with mobile data off, then cut the Pi's internet:
+
+```bash
+sudo nmcli device disconnect wlan0   # Pi has no internet, TobiNet stays up
+# film plays on the phone = pass
+sudo nmcli device connect wlan0
+```
+
+The film played with no internet. **Pass.**
+
+Note on films: copying DVDs you own is not legal in the UK since 2015, and bought digital films are locked to their apps. I tested with my own video. Free, legally shareable test films exist (Blender's Big Buck Bunny, Sintel, Tears of Steel).
+
 ### Control centre page and warning light
 
 A phone-friendly control centre, styled after shadcn/ui's dashboard, at `http://10.9.141.1/app/tobinet/index.html` shows everything at a glance: VPN state, exit country, devices on TobiNet, data used, ad blocking, temperature, a live traffic chart, a services table, a hotel login guide, and which WiFi the Pi is using for internet. Light and dark mode. Services that aren't installed yet show "Not installed yet" and light up by themselves once they are.
@@ -226,9 +287,9 @@ Never committed to this repo: WireGuard keys, WiFi passwords, dashboard password
 - [x] Hardening: firewall the hotel side (dashboard and SSH reachable from TobiNet only)
 - [x] Fix the Pi's own DNS while the VPN is on
 - [ ] SD card backup image
-- [ ] Automatic security updates
-- [ ] Tailscale: remote access and exit node
-- [ ] Jellyfin: offline films from a USB stick
+- [x] Automatic security updates
+- [x] Tailscale: remote access and exit node
+- [x] Jellyfin: offline films
 - [ ] 5 GHz option for TobiNet
 - [ ] iPhone over USB as an internet source
 - [ ] Hotel login page test, using my phone's hotspot as a fake hotel
