@@ -1,0 +1,12 @@
+[Unit]
+Description=TobiNet firewall
+After=netfilter-persistent.service
+Wants=netfilter-persistent.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tobinet-firewall.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

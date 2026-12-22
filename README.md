@@ -31,6 +31,7 @@ Hotel WiFi  ->  Pi built-in WiFi (wlan0)
 | Control centre page and VPN warning light | ✅ Working |
 | Tailscale (reach the Pi from anywhere) | ⬜ Planned |
 | Jellyfin (offline films) | ⬜ Planned |
+| Firewall on the hotel side | ✅ Working |
 | Hotel login page (captive portal) test | ⬜ Planned |
 
 ## Parts
@@ -163,6 +164,20 @@ sudo iptables -D OUTPUT -d <server-ip> -j DROP    # undo
 
 Result: nothing loaded on my phone, not even messaging apps. No fallback to my real connection. **Pass.**
 
+### Phase 8: Hardening
+
+**The problem.** Every service on the Pi (SSH, the dashboard, DNS) listened on every network, including the hotel's WiFi. Any guest on the same hotel network could reach my login screen and dashboard.
+
+```bash
+sudo ss -tulpn     # list every program listening on the network
+```
+
+**The fix.** A small firewall, [`scripts/tobinet-firewall.sh`](scripts/tobinet-firewall.sh). On the uplink side (wlan0, plus eth0 and usb0 for cable and phone tethering) it only lets in replies to connections the Pi started, DHCP, and ping. Everything else is dropped, and nothing from the uplink can start a connection through the Pi to devices on TobiNet. It uses its own iptables chains, so RaspAP's rules and the kill switch are untouched. A systemd service ([`scripts/tobinet-firewall.service`](scripts/tobinet-firewall.service)) loads it at boot, after RaspAP's own rules.
+
+Before turning it on I checked I was logged in over TobiNet, not home WiFi, so it couldn't lock me out. The rules weren't made permanent until they'd been tested, so a reboot was the way back.
+
+**Test:** phone on my home WiFi could no longer open the Pi's dashboard. Phone on TobiNet: everything still worked.
+
 ### Control centre page and warning light
 
 A phone-friendly control centre, styled after shadcn/ui's dashboard, at `http://10.9.141.1/app/tobinet/index.html` shows everything at a glance: VPN state, exit country, devices on TobiNet, data used, ad blocking, temperature, a live traffic chart, a services table, a hotel login guide, and which WiFi the Pi is using for internet. Light and dark mode. Services that aren't installed yet show "Not installed yet" and light up by themselves once they are.
@@ -197,7 +212,8 @@ Never committed to this repo: WireGuard keys, WiFi passwords, dashboard password
 
 ## Roadmap
 
-- [ ] Hardening: firewall the hotel side (dashboard and SSH reachable from TobiNet only), fix the Pi's own DNS while the VPN is on, open ports check
+- [x] Hardening: firewall the hotel side (dashboard and SSH reachable from TobiNet only)
+- [ ] Fix the Pi's own DNS while the VPN is on
 - [ ] SD card backup image
 - [ ] Automatic security updates
 - [ ] Tailscale: remote access and exit node
