@@ -178,6 +178,16 @@ Before turning it on I checked I was logged in over TobiNet, not home WiFi, so i
 
 **Test:** phone on my home WiFi could no longer open the Pi's dashboard. Phone on TobiNet: everything still worked.
 
+**The Pi's own DNS.** Devices on TobiNet were fixed in Phase 5, but the Pi itself still asked the ISP's DNS, so its own updates failed with the VPN on. Fix: stop NetworkManager rewriting `/etc/resolv.conf`, and point the Pi at its own dnsmasq with Cloudflare as backup.
+
+```bash
+printf '[main]\ndns=none\n' | sudo tee /etc/NetworkManager/conf.d/90-tobinet-dns.conf
+sudo systemctl reload NetworkManager
+printf 'nameserver 127.0.0.1\nnameserver 1.1.1.1\n' | sudo tee /etc/resolv.conf
+```
+
+Checked: the Pi's own IPv4 and IPv6 traffic both exit in the US through the VPN.
+
 ### Control centre page and warning light
 
 A phone-friendly control centre, styled after shadcn/ui's dashboard, at `http://10.9.141.1/app/tobinet/index.html` shows everything at a glance: VPN state, exit country, devices on TobiNet, data used, ad blocking, temperature, a live traffic chart, a services table, a hotel login guide, and which WiFi the Pi is using for internet. Light and dark mode. Services that aren't installed yet show "Not installed yet" and light up by themselves once they are.
@@ -194,9 +204,10 @@ Files: [`scripts/`](scripts/). Install with `sudo bash install-status.sh`, remov
 
 ## Known issues
 
+- **Hotel login pages and DNS.** Devices on TobiNet look up names through Cloudflare and Quad9, not the hotel. Some hotels block outside DNS until you log in, which may stop the login page appearing. To test in the hotel test.
+
 - **Stopping the VPN on purpose turns the kill switch off too.** That's how RaspAP's rules work. It only protects against the VPN failing, not against me switching it off.
 
-- **The Pi's own DNS** still points at the ISP while the VPN is on, so things like software updates on the Pi fail during VPN use. Devices on TobiNet are not affected.
 - **Speed.** TobiNet runs on 2.4 GHz 802.11n for range. At home it reached about 70% of my 8 Mbps broadband. The broadband is the bottleneck, not the Pi.
 - **Range.** The dongle's antenna is small. TobiNet covers about one room.
 
@@ -213,7 +224,7 @@ Never committed to this repo: WireGuard keys, WiFi passwords, dashboard password
 ## Roadmap
 
 - [x] Hardening: firewall the hotel side (dashboard and SSH reachable from TobiNet only)
-- [ ] Fix the Pi's own DNS while the VPN is on
+- [x] Fix the Pi's own DNS while the VPN is on
 - [ ] SD card backup image
 - [ ] Automatic security updates
 - [ ] Tailscale: remote access and exit node
