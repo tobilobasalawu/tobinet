@@ -32,4 +32,15 @@ for IPT in iptables ip6tables; do
   $IPT -C FORWARD -j TOBINET_FWD 2>/dev/null || $IPT -I FORWARD 1 -j TOBINET_FWD
 done
 
-echo "TobiNet firewall on: uplink side ($UPLINKS) locked, TobiNet open."
+# Tailscale vs the VPN kill switch.
+# 1. Tailscale marks its own encrypted traffic (0x80000) and sends it around the VPN.
+#    The kill switch rejected it, so Tailscale could never log in.
+# 2. Replies from the Pi to my Tailscale devices leave through tailscale0, not the VPN.
+#    The kill switch rejected those too, so pages over Tailscale never loaded.
+# Both are traffic between my own devices, encrypted by Tailscale. Browsing is unaffected.
+for IPT in iptables ip6tables; do
+  $IPT -C OUTPUT -m mark --mark 0x80000/0xff0000 -j ACCEPT 2>/dev/null || $IPT -I OUTPUT 1 -m mark --mark 0x80000/0xff0000 -j ACCEPT
+  $IPT -C OUTPUT -o tailscale0 -j ACCEPT 2>/dev/null || $IPT -I OUTPUT 1 -o tailscale0 -j ACCEPT
+done
+
+echo "TobiNet firewall on: uplink side ($UPLINKS) locked, TobiNet open, Tailscale allowed."
